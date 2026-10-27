@@ -642,6 +642,19 @@
     margin-left: 61px;
   }
 
+  .getting-started-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.getting-started-actions .dashboard-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
   .dashboard-feature-grid {
     grid-template-columns: 1fr;
   }

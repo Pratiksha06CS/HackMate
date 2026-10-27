@@ -10,28 +10,34 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile/Profile";
 import HowItWorks from "./pages/HowItWorks/HowItWorks";
 import Hackathons from "./pages/Hackathons/Hackathons";
+import FindTeammates from "./pages/FindTeammates/FindTeammates";
 import FAQ from "./pages/FAQ/FAQ";
 
-
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
-        <Route path="/features" element={<Features />} />
-        <Route path="/hackathons" element={<Hackathons />} />
-        <Route path="/faq" element={<FAQ />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+return ( <BrowserRouter> <Routes>
+<Route path="/" element={<Home />} />
+<Route path="/about" element={<About />} />
+<Route path="/login" element={<Login />} />
+<Route path="/register" element={<Register />} />
+<Route path="/how-it-works" element={<HowItWorks />} />
+<Route path="/features" element={<Features />} />
+<Route path="/hackathons" element={<Hackathons />} />
+<Route path="/faq" element={<FAQ />} />
+
+
+    <Route element={<ProtectedRoute />}>
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route
+        path="/find-teammates"
+        element={<FindTeammates />}
+      />
+    </Route>
+  </Routes>
+</BrowserRouter>
+
+
+);
 }
 
 export default App;

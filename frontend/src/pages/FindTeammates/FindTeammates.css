@@ -1,0 +1,346 @@
+.find-teammates-page {
+min-height: 100vh;
+color: #25243b;
+background: #fff;
+}
+
+.find-teammates-hero {
+padding: 70px 20px 55px;
+text-align: center;
+background: linear-gradient(180deg, #f7f5ff 0%, #fff 100%);
+}
+
+.find-teammates-eyebrow {
+color: #7047eb;
+font-size: 11px;
+font-weight: 800;
+letter-spacing: 1.8px;
+}
+
+.find-teammates-hero h1 {
+margin: 18px 0 14px;
+font-size: clamp(32px, 5vw, 48px);
+line-height: 1.2;
+font-weight: 800;
+}
+
+.find-teammates-hero h1 span {
+color: #7047eb;
+}
+
+.find-teammates-hero > p {
+max-width: 630px;
+margin: 0 auto;
+color: #77758b;
+font-size: 15px;
+line-height: 1.8;
+}
+
+.find-teammates-search {
+width: min(100%, 650px);
+min-height: 56px;
+margin: 28px auto 16px;
+padding: 0 17px;
+display: flex;
+align-items: center;
+gap: 12px;
+border: 1px solid #e7e2f4;
+border-radius: 12px;
+background: #fff;
+color: #817d97;
+box-shadow: 0 8px 25px rgba(40, 25, 90, 0.05);
+}
+
+.find-teammates-search input {
+flex: 1;
+min-width: 0;
+height: 52px;
+border: none;
+outline: none;
+background: transparent;
+color: #25243b;
+font: inherit;
+font-size: 14px;
+}
+
+.find-teammates-search button {
+border: none;
+background: transparent;
+color: #7047eb;
+font-weight: 700;
+cursor: pointer;
+}
+
+.find-teammates-summary {
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 8px;
+color: #77758b;
+font-size: 13px;
+}
+
+.find-teammates-summary svg {
+color: #7047eb;
+}
+
+.find-teammates-content {
+width: min(1160px, calc(100% - 40px));
+margin: 0 auto;
+padding: 45px 0 75px;
+}
+
+.find-teammates-heading {
+margin-bottom: 28px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 20px;
+}
+
+.find-teammates-heading h2 {
+margin: 0 0 8px;
+font-size: 25px;
+}
+
+.find-teammates-heading p {
+margin: 0;
+color: #77758b;
+font-size: 14px;
+}
+
+.find-teammates-live-badge {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+padding: 9px 12px;
+border: 1px solid #e9e4f8;
+border-radius: 20px;
+color: #625b7d;
+font-size: 12px;
+white-space: nowrap;
+}
+
+.find-teammates-live-dot {
+width: 7px;
+height: 7px;
+border-radius: 50%;
+background: #20b879;
+}
+
+.developer-grid {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 22px;
+}
+
+.developer-card {
+padding: 24px;
+border: 1px solid #ebe8f4;
+border-radius: 16px;
+background: #fff;
+box-shadow: 0 7px 25px rgba(40, 25, 90, 0.04);
+transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.developer-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 12px 30px rgba(40, 25, 90, 0.09);
+}
+
+.developer-card-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+margin-bottom: 19px;
+}
+
+.developer-avatar {
+width: 54px;
+height: 54px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+border-radius: 15px;
+background: #eee8ff;
+color: #7047eb;
+font-size: 18px;
+font-weight: 800;
+}
+
+.developer-role {
+max-width: 65%;
+padding: 7px 9px;
+border-radius: 8px;
+background: #f5f2ff;
+color: #7047eb;
+font-size: 11px;
+font-weight: 700;
+text-align: center;
+}
+
+.developer-card > h3 {
+margin: 0 0 10px;
+font-size: 19px;
+overflow-wrap: anywhere;
+}
+
+.developer-college {
+display: flex;
+align-items: flex-start;
+gap: 8px;
+margin: 0 0 14px;
+color: #77758b;
+font-size: 12px;
+line-height: 1.6;
+}
+
+.developer-college svg {
+flex-shrink: 0;
+margin-top: 2px;
+color: #7047eb;
+}
+
+.developer-experience {
+display: inline-block;
+margin-bottom: 20px;
+padding: 6px 9px;
+border: 1px solid #eeeaf7;
+border-radius: 7px;
+color: #625b7d;
+font-size: 11px;
+}
+
+.developer-card-section {
+margin-top: 17px;
+}
+
+.developer-card-section h4 {
+display: flex;
+align-items: center;
+gap: 7px;
+margin: 0 0 11px;
+color: #45415d;
+font-size: 12px;
+}
+
+.developer-card-section h4 svg {
+color: #7047eb;
+}
+
+.developer-tags {
+display: flex;
+flex-wrap: wrap;
+gap: 7px;
+}
+
+.developer-tags span {
+padding: 6px 9px;
+border-radius: 7px;
+background: #f4f2fa;
+color: #5f5a75;
+font-size: 11px;
+overflow-wrap: anywhere;
+}
+
+.developer-tags.interests span {
+background: #eef8f3;
+color: #247751;
+}
+
+.developer-request-button {
+width: 100%;
+min-height: 43px;
+margin-top: 24px;
+border: none;
+border-radius: 9px;
+background: #eeeaf9;
+color: #6e6689;
+font-size: 12px;
+font-weight: 700;
+cursor: not-allowed;
+opacity: 0.9;
+}
+
+.find-teammates-message {
+padding: 55px 20px;
+border: 1px dashed #ded7f2;
+border-radius: 15px;
+text-align: center;
+}
+
+.find-teammates-message > svg {
+color: #7047eb;
+font-size: 25px;
+}
+
+.find-teammates-message h3 {
+margin: 15px 0 8px;
+font-size: 19px;
+}
+
+.find-teammates-message p {
+margin: 0;
+color: #77758b;
+font-size: 14px;
+line-height: 1.7;
+}
+
+.find-teammates-message.error p {
+margin-bottom: 16px;
+}
+
+.find-teammates-message.error button {
+padding: 10px 16px;
+border: none;
+border-radius: 8px;
+background: #7047eb;
+color: #fff;
+cursor: pointer;
+}
+
+.find-teammates-spinner {
+animation: findTeammatesSpin 1s linear infinite;
+}
+
+.find-teammates-empty-icon {
+font-size: 34px !important;
+}
+
+@keyframes findTeammatesSpin {
+to {
+transform: rotate(360deg);
+}
+}
+
+@media (max-width: 950px) {
+.developer-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+}
+
+@media (max-width: 600px) {
+.find-teammates-hero {
+padding: 50px 16px 40px;
+}
+
+.find-teammates-content {
+width: calc(100% - 30px);
+padding: 32px 0 50px;
+}
+
+.find-teammates-heading {
+align-items: flex-start;
+flex-direction: column;
+}
+
+.developer-grid {
+grid-template-columns: 1fr;
+}
+
+.developer-card {
+padding: 21px;
+}
+}
