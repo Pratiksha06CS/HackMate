@@ -102,7 +102,8 @@ public SecurityFilterChain securityFilterChain(
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers(
                             "/api/auth/register",
-                            "/api/auth/login"
+                            "/api/auth/login",
+                            "/api/hackathons/**"
                     ).permitAll()
                     .anyRequest().authenticated()
             )

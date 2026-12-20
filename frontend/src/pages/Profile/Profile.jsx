@@ -6,6 +6,7 @@ import {
   FaGithub,
   FaGlobe,
   FaSave,
+  FaUsers,
 } from "react-icons/fa";
 
 import "./Profile.css";

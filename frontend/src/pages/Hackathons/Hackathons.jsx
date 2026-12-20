@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FaSearch,
   FaTrophy,
@@ -10,6 +9,7 @@ import {
   FaFilter,
   FaUsers,
   FaCode,
+  FaSyncAlt,
 } from "react-icons/fa";
 
 import { Link } from "react-router-dom";
@@ -19,86 +19,7 @@ import Footer from "../../components/Footer/Footer";
 
 import "./Hackathons.css";
 
-const hackathons = [
-  {
-    id: 1,
-    name: "Smart India Hackathon",
-    organizer: "Government of India",
-    category: "Innovation",
-    mode: "Hybrid",
-    location: "India",
-    date: "Check official website",
-    description:
-      "Develop innovative solutions to real-world problems presented by participating organizations.",
-    tags: ["Innovation", "Problem Solving", "Teamwork"],
-    url: "https://www.sih.gov.in/",
-  },
-  {
-    id: 2,
-    name: "Major League Hacking",
-    organizer: "MLH",
-    category: "Technology",
-    mode: "Online",
-    location: "Various locations",
-    date: "View upcoming events",
-    description:
-      "Discover student hackathons, meet developers, and collaborate on creative technology projects.",
-    tags: ["Web Development", "AI/ML", "Open Source"],
-    url: "https://mlh.io/",
-  },
-  {
-    id: 3,
-    name: "Devpost Hackathons",
-    organizer: "Devpost",
-    category: "Technology",
-    mode: "Online",
-    location: "Online",
-    date: "View upcoming events",
-    description:
-      "Explore hackathons across different domains and build projects with developers worldwide.",
-    tags: ["Software", "AI", "Projects"],
-    url: "https://devpost.com/hackathons",
-  },
-  {
-    id: 4,
-    name: "ETHGlobal",
-    organizer: "ETHGlobal",
-    category: "Blockchain",
-    mode: "Online",
-    location: "Various locations",
-    date: "View upcoming events",
-    description:
-      "Explore events focused on blockchain, Ethereum, decentralized applications, and Web3.",
-    tags: ["Blockchain", "Web3", "Smart Contracts"],
-    url: "https://ethglobal.com/events",
-  },
-  {
-    id: 5,
-    name: "Unstop Hackathons",
-    organizer: "Unstop",
-    category: "Innovation",
-    mode: "Online",
-    location: "India",
-    date: "View upcoming events",
-    description:
-      "Discover student competitions, innovation challenges, and opportunities from organizations.",
-    tags: ["Students", "Innovation", "Career"],
-    url: "https://unstop.com/hackathons",
-  },
-  {
-    id: 6,
-    name: "Kaggle Competitions",
-    organizer: "Kaggle",
-    category: "AI / ML",
-    mode: "Online",
-    location: "Online",
-    date: "View current competitions",
-    description:
-      "Practice data science and machine learning through practical competitions and challenges.",
-    tags: ["Python", "Machine Learning", "Data Science"],
-    url: "https://www.kaggle.com/competitions",
-  },
-];
+const API_URL = "http://localhost:8080/api/hackathons";
 
 const categories = [
   "All Categories",
@@ -110,26 +31,184 @@ const categories = [
 
 const modes = ["All Modes", "Online", "In-person", "Hybrid"];
 
+const formatDate = (value) => {
+  if (!value) return "Check official website";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const getCategory = (item) => {
+  const text = [
+    item.title,
+    item.organiser,
+    item.platform,
+    item.type,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  if (/blockchain|ethereum|web3|crypto|defi/.test(text)) {
+    return "Blockchain";
+  }
+
+  if (/artificial intelligence|\bai\b|machine learning|\bml\b|data science|generative/.test(text)) {
+    return "AI / ML";
+  }
+
+  if (/innovation|startup|social impact|entrepreneur/.test(text)) {
+    return "Innovation";
+  }
+
+  return "Technology";
+};
+
+const getMode = (value) => {
+  const mode = (value || "").toUpperCase();
+
+  if (mode.includes("HYBRID")) return "Hybrid";
+
+  if (
+    mode.includes("IN_PERSON") ||
+    mode.includes("IN-PERSON") ||
+    mode.includes("OFFLINE")
+  ) {
+    return "In-person";
+  }
+
+  return "Online";
+};
+
+const mapHackathon = (item) => {
+  const deadline = item.deadline || "";
+
+  const prize =
+    item.prize?.inr != null
+      ? `₹${Number(item.prize.inr).toLocaleString("en-IN")}`
+      : item.prize?.label || "Check official listing";
+
+  const eligibility = Array.isArray(item.eligibility)
+    ? item.eligibility.join(", ")
+    : item.eligibility || "Check official eligibility";
+
+  const tags = [
+    item.platform,
+    item.type,
+    item.kind,
+  ].filter(Boolean);
+
+  return {
+    id: item.id,
+    name: item.title || "Untitled Hackathon",
+    organizer: item.organiser || "Organizer not specified",
+    category: getCategory(item),
+    mode: getMode(item.mode),
+    location: item.city || "Online",
+    date: deadline
+      ? `Registration deadline: ${formatDate(deadline)}`
+      : "Check official website",
+    deadline,
+    deadlineLabel: deadline
+      ? formatDate(deadline)
+      : "Check official listing",
+    prize,
+    fee: item.fee || "Check official listing",
+    description:
+      `${item.platform || "Hackathon"} opportunity. ` +
+      `Team size: ${item.team || "Not specified"}. ` +
+      `Explore the official listing for complete details.`,
+    tags,
+    url: item.url || item.shareUrl || "#",
+    eligibility,
+    registered: item.registered ?? null,
+    platform: item.platform || "Other",
+    shareUrl: item.shareUrl,
+  };
+};
+
 function Hackathons() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [mode, setMode] = useState("All Modes");
 
+  const [hackathons, setHackathons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState("");
+
+  const fetchHackathons = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(`${API_URL}?limit=50`);
+
+      if (!response.ok) {
+        throw new Error(`Server returned ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data.listings)) {
+        throw new Error("Unexpected API response format.");
+      }
+
+      const mappedHackathons = data.listings.map(mapHackathon);
+
+      setHackathons(mappedHackathons);
+
+      setLastUpdated(
+        data.refreshedAt
+          ? new Date(data.refreshedAt).toLocaleString("en-IN")
+          : new Date().toLocaleString("en-IN")
+      );
+    } catch (err) {
+      console.error("Hackathon API error:", err);
+      setError(
+        "Unable to load live hackathons. Please check your backend connection."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchHackathons();
+
+    // Refresh listings every 15 minutes.
+    const interval = setInterval(fetchHackathons, 15 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, [fetchHackathons]);
+
   const filteredHackathons = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
     return hackathons.filter((hackathon) => {
       const searchableText = [
         hackathon.name,
         hackathon.organizer,
         hackathon.description,
         hackathon.location,
+        hackathon.date,
+        hackathon.deadlineLabel,
+        hackathon.prize,
+        hackathon.fee,
+        hackathon.eligibility,
+        hackathon.platform,
         ...hackathon.tags,
       ]
         .join(" ")
         .toLowerCase();
 
-      const matchesSearch = searchableText.includes(
-        search.toLowerCase()
-      );
+      const matchesSearch = searchableText.includes(keyword);
 
       const matchesCategory =
         category === "All Categories" ||
@@ -137,13 +216,11 @@ function Hackathons() {
 
       const matchesMode =
         mode === "All Modes" ||
-        hackathon.mode
-          .toLowerCase()
-          .includes(mode.toLowerCase());
+        hackathon.mode === mode;
 
       return matchesSearch && matchesCategory && matchesMode;
     });
-  }, [search, category, mode]);
+  }, [hackathons, search, category, mode]);
 
   const clearFilters = () => {
     setSearch("");
@@ -156,9 +233,11 @@ function Hackathons() {
       <Navbar />
 
       <main className="hackathons-page">
-        {/* Hero */}
+
+        {/* Hero Section */}
         <section className="hackathons-hero">
           <div className="hackathons-hero-content">
+
             <span className="hackathons-badge">
               <FaTrophy />
               DISCOVER. COLLABORATE. BUILD.
@@ -172,7 +251,7 @@ function Hackathons() {
 
             <p>
               Discover hackathon opportunities, explore new technologies,
-              and find the perfect event to turn your ideas into reality.
+              and find events that match your interests.
             </p>
 
             <a
@@ -185,14 +264,15 @@ function Hackathons() {
             <div className="hackathons-hero-note">
               <FaUsers />
               <span>
-                Discover opportunities to build something amazing together.
+                Find a challenge, build your skills, and turn ideas into impact.
               </span>
             </div>
+
           </div>
 
-          {/* Simple Illustration */}
           <div className="hackathons-hero-visual">
             <div className="hackathons-visual-card">
+
               <div className="hackathons-visual-icon">
                 <FaTrophy />
               </div>
@@ -204,8 +284,8 @@ function Hackathons() {
               <h3>Ideas into Impact</h3>
 
               <p>
-                Meet talented developers, solve real-world problems, and
-                create projects worth showcasing.
+                Meet developers, solve real-world problems, and create
+                projects worth showcasing.
               </p>
 
               <div className="hackathons-visual-points">
@@ -224,6 +304,7 @@ function Hackathons() {
                   <span>Showcase your work</span>
                 </div>
               </div>
+
             </div>
           </div>
         </section>
@@ -233,7 +314,9 @@ function Hackathons() {
           className="hackathons-explore"
           id="explore-hackathons"
         >
+
           <div className="hackathons-section-heading">
+
             <span className="hackathons-eyebrow">
               EXPLORE OPPORTUNITIES
             </span>
@@ -245,19 +328,58 @@ function Hackathons() {
             </h2>
 
             <p>
-              Search hackathon platforms and discover opportunities
-              across different technologies and domains.
+              Search hackathons by name, technology, organizer, deadline,
+              prize, or participation mode.
             </p>
+
+          </div>
+
+          {/* Live API Status */}
+          <div className="hackathons-results-heading">
+            <div>
+              <h3>Live Hackathon Opportunities</h3>
+
+              <p>
+                {hackathons.length} opportunities available
+              </p>
+
+              {lastUpdated && (
+                <small>
+                  Last API refresh: {lastUpdated}
+                </small>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={fetchHackathons}
+              disabled={loading}
+              className="hackathons-primary-btn"
+              style={{
+                border: "none",
+                cursor: loading ? "not-allowed" : "pointer",
+                opacity: loading ? 0.6 : 1,
+              }}
+            >
+              <FaSyncAlt
+                style={{
+                  marginRight: "8px",
+                  animation: loading ? "spin 1s linear infinite" : "none",
+                }}
+              />
+              {loading ? "Refreshing..." : "Refresh"}
+            </button>
           </div>
 
           {/* Search and Filters */}
           <div className="hackathons-filter-panel">
+
             <div className="hackathons-search-box">
               <FaSearch />
 
               <input
                 type="text"
-                placeholder="Search hackathons, technologies, or organizers..."
+                placeholder="Search events, technologies, deadlines, or prizes..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 aria-label="Search hackathons"
@@ -297,7 +419,7 @@ function Hackathons() {
               <select
                 value={mode}
                 onChange={(event) => setMode(event.target.value)}
-                aria-label="Filter by mode"
+                aria-label="Filter by participation mode"
               >
                 {modes.map((item) => (
                   <option key={item} value={item}>
@@ -306,37 +428,66 @@ function Hackathons() {
                 ))}
               </select>
             </div>
+
           </div>
 
           {/* Results Heading */}
           <div className="hackathons-results-heading">
             <div>
-              <h3>Explore Hackathon Platforms</h3>
+              <h3>Hackathon Opportunities</h3>
 
               <p>
                 {filteredHackathons.length}{" "}
                 {filteredHackathons.length === 1
-                  ? "result"
-                  : "results"}{" "}
+                  ? "opportunity"
+                  : "opportunities"}{" "}
                 found
               </p>
             </div>
 
             <span className="hackathons-results-label">
               <span></span>
-              Explore opportunities
+              LIVE UPDATES
             </span>
           </div>
 
-          {/* Cards */}
-          {filteredHackathons.length > 0 ? (
+          {/* Loading State */}
+          {loading && hackathons.length === 0 && (
+            <div className="hackathons-empty-state">
+              <FaSyncAlt />
+              <h3>Loading live hackathons...</h3>
+              <p>Fetching opportunities from Brabble.</p>
+            </div>
+          )}
+
+          {/* Error State */}
+          {!loading && error && (
+            <div className="hackathons-empty-state">
+              <h3>Unable to load hackathons</h3>
+              <p>{error}</p>
+
+              <button
+                type="button"
+                onClick={fetchHackathons}
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {/* Hackathon Cards */}
+          {!error && filteredHackathons.length > 0 && (
             <div className="hackathons-grid">
+
               {filteredHackathons.map((hackathon) => (
+
                 <article
                   className="hackathon-card"
                   key={hackathon.id}
                 >
+
                   <div className="hackathon-card-top">
+
                     <div className="hackathon-card-icon">
                       <FaLaptopCode />
                     </div>
@@ -344,6 +495,7 @@ function Hackathons() {
                     <span className="hackathon-category">
                       {hackathon.category}
                     </span>
+
                   </div>
 
                   <h3>{hackathon.name}</h3>
@@ -357,6 +509,7 @@ function Hackathons() {
                   </p>
 
                   <div className="hackathon-meta">
+
                     <div>
                       <FaCalendarAlt />
                       <span>{hackathon.date}</span>
@@ -364,8 +517,35 @@ function Hackathons() {
 
                     <div>
                       <FaMapMarkerAlt />
-                      <span>{hackathon.mode}</span>
+                      <span>
+                        {hackathon.mode} · {hackathon.location}
+                      </span>
                     </div>
+
+                    <div>
+                      <FaTrophy />
+                      <span>{hackathon.prize}</span>
+                    </div>
+
+                    {hackathon.registered !== null && (
+                      <div>
+                        <FaUsers />
+                        <span>
+                          {hackathon.registered} registered
+                        </span>
+                      </div>
+                    )}
+
+                  </div>
+
+                  <div className="hackathon-fee">
+                    <strong>Registration fee:</strong>{" "}
+                    {hackathon.fee}
+                  </div>
+
+                  <div className="hackathon-deadline">
+                    <strong>Deadline / status:</strong>{" "}
+                    {hackathon.deadlineLabel}
                   </div>
 
                   <div className="hackathon-tags">
@@ -374,7 +554,13 @@ function Hackathons() {
                     ))}
                   </div>
 
+                  <p className="hackathon-eligibility">
+                    <strong>Eligibility:</strong>{" "}
+                    {hackathon.eligibility}
+                  </p>
+
                   <div className="hackathon-card-footer">
+
                     <span className="hackathon-location">
                       {hackathon.location}
                     </span>
@@ -384,35 +570,61 @@ function Hackathons() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="hackathon-visit-btn"
+                      aria-label={`View official details for ${hackathon.name}`}
                     >
-                      Explore <FaExternalLinkAlt />
+                      Register / Details <FaExternalLinkAlt />
                     </a>
+
                   </div>
+
                 </article>
+
               ))}
-            </div>
-          ) : (
-            <div className="hackathons-empty-state">
-              <div>
-                <FaSearch />
-              </div>
 
-              <h3>No matching opportunities found</h3>
-
-              <p>
-                Try a different search term or adjust your filters.
-              </p>
-
-              <button type="button" onClick={clearFilters}>
-                Clear All Filters
-              </button>
             </div>
           )}
+
+          {/* Empty State */}
+          {!loading &&
+            !error &&
+            filteredHackathons.length === 0 && (
+              <div className="hackathons-empty-state">
+
+                <div>
+                  <FaSearch />
+                </div>
+
+                <h3>No matching opportunities found</h3>
+
+                <p>
+                  Try a different search term or adjust your filters.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                >
+                  Clear All Filters
+                </button>
+
+              </div>
+            )}
+
+          <p className="hackathons-disclaimer">
+            <strong>Note:</strong> HackMate fetches hackathon listings
+            through Brabble. Information such as deadlines, prizes, fees,
+            eligibility, and registration availability is controlled by
+            event organizers. Verify details on the official event website
+            before registering.
+          </p>
+
         </section>
 
-        {/* CTA */}
+        {/* Call to Action */}
         <section className="hackathons-cta">
+
           <div className="hackathons-cta-content">
+
             <span className="hackathons-eyebrow">
               EVERY GREAT PROJECT STARTS SOMEWHERE
             </span>
@@ -434,8 +646,11 @@ function Hackathons() {
             >
               Get Started <FaUsers />
             </Link>
+
           </div>
+
         </section>
+
       </main>
 
       <Footer />
